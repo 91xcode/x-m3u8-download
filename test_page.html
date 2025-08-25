@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M3U8下载器测试页面</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            border-bottom: 3px solid #007cba;
+            padding-bottom: 10px;
+        }
+        .test-section {
+            margin: 30px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #fafafa;
+        }
+        .test-link {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            word-break: break-all;
+            font-family: monospace;
+            border-left: 4px solid #2196f3;
+        }
+        .copy-btn {
+            background: #007cba;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            margin-left: 10px;
+            font-size: 12px;
+        }
+        .copy-btn:hover {
+            background: #005a87;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .status.info { background: #e3f2fd; color: #1976d2; }
+        .status.success { background: #e8f5e8; color: #388e3c; }
+        .status.warning { background: #fff3e0; color: #f57c00; }
+        .video-player {
+            margin: 20px 0;
+        }
+        video {
+            width: 100%;
+            max-width: 600px;
+            height: auto;
+        }
+        .step-by-step {
+            counter-reset: step-counter;
+        }
+        .step {
+            counter-increment: step-counter;
+            margin: 15px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 5px;
+            border-left: 4px solid #4caf50;
+        }
+        .step::before {
+            content: "步骤 " counter(step-counter);
+            font-weight: bold;
+            color: #4caf50;
+            display: block;
+            margin-bottom: 5px;
+        }
+        .feature-test {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .feature-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+        .feature-card h4 {
+            color: #007cba;
+            margin-top: 0;
+        }
+        .test-buttons {
+            margin: 20px 0;
+        }
+        .test-btn {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 14px;
+        }
+        .test-btn:hover {
+            background: #45a049;
+        }
+        .test-btn.secondary {
+            background: #2196f3;
+        }
+        .test-btn.secondary:hover {
+            background: #1976d2;
+        }
+        
+        /* 检查清单样式 */
+        .feature-card ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .feature-card li {
+            margin: 6px 0;
+            padding: 4px 0;
+            cursor: pointer;
+            user-select: none;
+            transition: background-color 0.2s;
+        }
+        
+        .feature-card li:hover {
+            background-color: rgba(0, 123, 186, 0.1);
+            border-radius: 4px;
+            padding-left: 8px;
+        }
+        
+        .feature-card li::before {
+            content: "□";
+            margin-right: 8px;
+            color: #666;
+            font-weight: bold;
+        }
+        
+        .feature-card li.checked::before {
+            content: "☑️";
+            color: #4caf50;
+        }
+        
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .stat-card {
+            text-align: center;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(102,126,234,0.3);
+        }
+        
+        .stat-card h3 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .stat-card p {
+            margin: 5px 0 0 0;
+            font-size: 12px;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎬 M3U8下载器测试页面</h1>
+        
+        <!-- 测试总览统计 -->
+        <div class="summary-stats">
+            <div class="stat-card">
+                <h3>20+</h3>
+                <p>测试链接</p>
+            </div>
+            <div class="stat-card">
+                <h3>7</h3>
+                <p>测试类型</p>
+            </div>
+            <div class="stat-card">
+                <h3>40+</h3>
+                <p>检查项目</p>
+            </div>
+            <div class="stat-card">
+                <h3>🔐</h3>
+                <p>AES解密</p>
+            </div>
+            <div class="stat-card">
+                <h3>📊</h3>
+                <p>大文件支持</p>
+            </div>
+            <div class="stat-card">
+                <h3>🚫</h3>
+                <p>错误处理</p>
+            </div>
+        </div>
+        
+        <div class="status info">
+            <strong>📌 使用说明：</strong> 安装 Tampermonkey 脚本后，刷新此页面，右上角会出现 📺 按钮
+            <br><strong>🎯 测试内容：</strong> 包含基础流、AES加密、CORS问题、4K高清、实时直播、错误处理等全面测试
+        </div>
+
+        <!-- 快速测试区域 -->
+        <div class="test-section">
+            <h2>🚀 快速测试</h2>
+            <div class="test-buttons">
+                <button class="test-btn" onclick="openDownloader()">打开下载器</button>
+                <button class="test-btn secondary" onclick="autoDetectTest()">测试自动检测</button>
+                <button class="test-btn secondary" onclick="fillTestLink()">基础测试链接</button>
+                <button class="test-btn secondary" onclick="testResizeFeature()">↔️ 测试拖拽</button>
+            </div>
+            
+            <h4>🎯 专项测试按钮</h4>
+            <div class="test-buttons">
+                <button class="test-btn" onclick="quickTestM3U8('basic')" style="background: #4caf50;">基础流测试</button>
+                <button class="test-btn" onclick="quickTestM3U8('aes')" style="background: #ff9800;">🔐 加密测试</button>
+                <button class="test-btn" onclick="quickTestM3U8('cors')" style="background: #f44336;">❌ CORS测试</button>
+                <button class="test-btn" onclick="quickTestM3U8('4k')" style="background: #9c27b0;">📺 4K测试</button>
+                <button class="test-btn" onclick="quickTestM3U8('live')" style="background: #e91e63;">🔴 直播测试</button>
+                <button class="test-btn" onclick="testAppleM3U8()" style="background: #000000; color: #ffffff;">🍎 Apple测试</button>
+                <button class="test-btn secondary" onclick="testAllConnections()">🔗 批量连通性测试</button>
+            </div>
+
+            <div class="status info">
+                <strong>💡 测试建议：</strong>
+                <ul style="margin: 5px 0; padding-left: 20px;">
+                    <li>先点击"基础流测试"验证基本功能</li>
+                    <li>然后尝试"🔐 加密测试"测试AES解密功能</li>
+                    <li>"❌ CORS测试"会演示403错误处理</li>
+                    <li>"📺 4K测试"检查大文件性能</li>
+                    <li>"🔴 直播测试"验证实时流处理</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 测试链接集合 -->
+        <div class="test-section">
+            <h2>🔗 测试用 M3U8 链接合集</h2>
+            
+            <h3>📺 1. 基础测试链接（无加密）</h3>
+            <div class="test-link">
+                <strong>Apple 官方多码率测试流：</strong><br>
+                https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_4x3/bipbop_4x3_variant.m3u8
+                <button class="copy-btn" onclick="copyToClipboard('https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_4x3/bipbop_4x3_variant.m3u8')">复制</button>
+                <small style="display: block; color: #666; margin-top: 5px;">✅ 多码率 | 🎨 4:3格式 | ⏱️ 短片段</small>
+            </div>
+            
+            <div class="test-link">
+                <strong>Apple 官方 16:9 多码率：</strong><br>
+                https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_16x9/bipbop_16x9_variant.m3u8
+                <button class="copy-btn" onclick="copyToClipboard('https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_16x9/bipbop_16x9_variant.m3u8')">复制</button>
+                <small style="display: block; color: #666; margin-top: 5px;">✅ 多码率 | 🎨 16:9格式 | ⏱️ 短片段</small>
+            </div>
+
+            <div class="test-link">
+                <strong>Mux.dev 测试流：</strong><br>
+                https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8
+                <button class="copy-btn" onclick="copyToClipboard('https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8')">复制</button>
+                <small style="display: block; color: #666; margin-top: 5px;">✅ 单码率 | 🎬 短视频 | 🚀 快速测试</small>
+            </div>
+
+            <div class="test-link">
+                <strong>简单示例流：</strong><br>
+                https://sample-videos.com/zip/10/mp4/SampleVideo_1280x720_1mb.m3u8
+                <button class="copy-btn" onclick="copyToClipboard('https://sample-videos.com/zip/10/mp4/SampleVideo_1280x720_1mb.m3u8')">复制</button>
+                <small style="display: block; color: #666; margin-top: 5px;">⚠️ 可能有CORS限制 | 📺 720p | 🎯 基础测试</small>
+            </div>
+
+            <h3>🔐 2. AES加密测试链接</h3>
+            <div class="test-link">
+                <strong>AES-128 加密测试流：</strong><br>
+                https://playertest.longtailvideo.com/adaptive/aes/playlist.m3u8
+                <button class="copy-btn" onclick="copyToClipboard('https://playertest.longtailvideo.com/adaptive/aes/playlist.m3u8')">复制</button>
+                <small style="display: block; color: #666; margin-top: 5px;">🔐 AES-128加密 | 🧪 解密测试 | 📱 移动兼容</small>
+            </div>
+
+            <div class="test-link">
+                <strong>JW Player AES加密示例：</strong><br>
+                https://content.jwplatform.com/manifests/yp34SRmf.m3u8
+                <button class="copy-btn" onclick="copyToClipboard('https://content.jwplatform.com/manifests/yp34SRmf.m3u8')">复制</button>
+                <small style="display: block; color: #666; margin-top: 5px;">🔐 可能加密 | 🎯 专业CDN | ⚡ 高质量流</small>
+            </div>
+
+            <div class="test-link">
+                <strong>Wowza AES加密测试：</strong><br>
+                https://wowzaec2demo.streamlock.net/live/myStream/playlist.m3u8
+                <button class="copy-btn" onclick="copyToClipboard('https://wowzaec2demo.streamlock.net/live/myStream/playlist.m3u8')">复制</button>
+                <small style="display: block; color: #666; margin-top: 5px;">🔴 实时流 | 🔐 可能加密 | ⚠️ 状态不定</small>
+            </div>
+
+            <h3>🌍 3. 不同CDN测试链接</h3>
+            <div class="test-link">
+                <strong>Akamai CDN 测试（常见403错误）：</strong><br>
+                https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8
+                <button class="copy-btn" onclick="copyToClipboard('https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8')">复制</button>
+                <small style="display: block; color: #666; margin-top: 5px;">⚠️ 403错误测试 | 🔄 重试机制测试 | 🛡️ 防盗链</small>
+            </div>
+
+            <div class="test-link">
+                <strong>CloudFlare CDN 测试：</strong><br>
+                https://d2zihajmogu5jn.cloudfront.net/bipbop-advanced/bipbop_16x9_variant.m3u8
+                <button class="copy-btn" onclick="copyToClipboard('https://d2zihajmogu5jn.cloudfront.net/bipbop-advanced/bipbop_16x9_variant.m3u8')">复制</button>
+                <small style="display: block; color: #666; margin-top: 5px;">☁️ CloudFront CDN | 📈 多码率 | 🎥 高质量</small>
+            </div>
+
+            <div class="test-link">
+                <strong>JWPlayer CDN 测试：</strong><br>
+                https://cdn.jwplayer.com/manifests/pZxWPRg4.m3u8
+                <button class="copy-btn" onclick="copyToClipboard('https://cdn.jwplayer.com/manifests/pZxWPRg4.m3u8')">复制</button>
+                <small style="display: block; color: #666; margin-top: 5px;">🎬 专业CDN | 📱 自适应 | ⚡ 高性能</small>
+            </div>
+
+            <h3>📱 4. 移动端优化测试</h3>
+            <div class="test-link">
+                <strong>移动端自适应流：</strong><br>
+                https://multiplatform-f.akamaihd.net/i/multi/will/bunny/big_buck_bunny_,640x360_400,640x360_700,640x360_1000,950x540_1500,.f4v.csmil/master.m3u8
+                <button class="copy-btn" onclick="copyToClipboard('https://multiplatform-f.akamaihd.net/i/multi/will/bunny/big_buck_bunny_,640x360_400,640x360_700,640x360_1000,950x540_1500,.f4v.csmil/master.m3u8')">复制</button>
+                <small style="display: block; color: #666; margin-top: 5px;">📱 移动优化 | 📊 多码率 | 🐰 Big Buck Bunny</small>
+            </div>
+
+            <div class="test-link">
+                <strong>低延迟测试流：</strong><br>
+                https://live-par-2-abr.livepush.io/live/bigbuckbunnyclip/index.m3u8
+                <button class="copy-btn" onclick="copyToClipboard('https://live-par-2-abr.livepush.io/live/bigbuckbunnyclip/index.m3u8')">复制</button>
+                <small style="display: block; color: #666; margin-top: 5px;">⚡ 低延迟 | 🔴 实时流 | ⚠️ 可能不可用</small>
+            </div>
+
+            <h3>🎯 5. 特殊格式测试</h3>
+            <div class="test-link">
+                <strong>4K高清测试流：</strong><br>
+                https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8
+                <button class="copy-btn" onclick="copyToClipboard('https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8')">复制</button>
+                <small style="display: block; color: #666; margin-top: 5px;">📺 4K测试 | 💎 高质量 | 🎬 长片段</small>
+            </div>
+
+            <div class="test-link">
+                <strong>音频流测试：</strong><br>
+                https://playertest.longtailvideo.com/adaptive/oceans_aes/oceans_aes.m3u8
+                <button class="copy-btn" onclick="copyToClipboard('https://playertest.longtailvideo.com/adaptive/oceans_aes/oceans_aes.m3u8')">复制</button>
+                <small style="display: block; color: #666; margin-top: 5px;">🎵 音频+视频 | 🔐 AES加密 | 🌊 海洋主题</small>
+            </div>
+
+            <div class="test-link">
+                <strong>HEVC/H.265 测试流：</strong><br>
+                https://bitmovin-a.akamaihd.net/content/dataset/multi-codec/hevc/stream_fmp4.m3u8
+                <button class="copy-btn" onclick="copyToClipboard('https://bitmovin-a.akamaihd.net/content/dataset/multi-codec/hevc/stream_fmp4.m3u8')">复制</button>
+                <small style="display: block; color: #666; margin-top: 5px;">🆕 HEVC编码 | 📦 fMP4格式 | 🔬 先进测试</small>
+            </div>
+
+            <h3>🔴 6. 实时直播流测试</h3>
+            <div class="test-link">
+                <strong>NASA实时直播：</strong><br>
+                https://nasa-i.akamaihd.net/hls/live/253565/NASA-NTV1-Public/master.m3u8
+                <button class="copy-btn" onclick="copyToClipboard('https://nasa-i.akamaihd.net/hls/live/253565/NASA-NTV1-Public/master.m3u8')">复制</button>
+                <small style="display: block; color: #666; margin-top: 5px;">🔴 实时直播 | 🚀 NASA官方 | 🌍 全球可访问</small>
+            </div>
+
+            <div class="test-link">
+                <strong>测试直播流：</strong><br>
+                https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8
+                <button class="copy-btn" onclick="copyToClipboard('https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8')">复制</button>
+                <small style="display: block; color: #666; margin-top: 5px;">🔴 测试直播 | ⚠️ 可能不可用 | 🔄 状态变化</small>
+            </div>
+
+            <h3>🧪 7. 问题诊断测试链接</h3>
+            <div class="test-link">
+                <strong>CORS问题测试：</strong><br>
+                https://cors-test.org/sample.m3u8
+                <button class="copy-btn" onclick="copyToClipboard('https://cors-test.org/sample.m3u8')">复制</button>
+                <small style="display: block; color: #666; margin-top: 5px;">❌ 故意CORS错误 | 🔧 错误处理测试 | ⚠️ 预期失败</small>
+            </div>
+
+            <div class="test-link">
+                <strong>404错误测试：</strong><br>
+                https://example.com/nonexistent/test.m3u8
+                <button class="copy-btn" onclick="copyToClipboard('https://example.com/nonexistent/test.m3u8')">复制</button>
+                <small style="display: block; color: #666; margin-top: 5px;">❌ 404错误测试 | 🔧 错误处理 | 📋 日志系统测试</small>
+            </div>
+
+            <div class="test-link">
+                <strong>超长片段测试：</strong><br>
+                https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel-dash-cenc.ism/.m3u8
+                <button class="copy-btn" onclick="copyToClipboard('https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel-dash-cenc.ism/.m3u8')">复制</button>
+                <small style="display: block; color: #666; margin-top: 5px;">📊 大量片段 | 💾 大文件测试 | ⚡ 性能测试</small>
+            </div>
+        </div>
+
+        <!-- 测试场景说明 -->
+        <div class="test-section">
+            <h2>🧪 测试场景说明</h2>
+            <div class="feature-test">
+                <div class="feature-card">
+                    <h4>🔐 AES解密测试场景</h4>
+                    <ul>
+                        <li><strong>密钥获取：</strong>测试能否正确获取AES密钥文件</li>
+                        <li><strong>IV处理：</strong>测试初始向量的处理逻辑</li>
+                        <li><strong>解密过程：</strong>验证每个TS片段的解密</li>
+                        <li><strong>播放验证：</strong>解密后的视频是否能正常播放</li>
+                    </ul>
+                    <div class="status info">
+                        <small>💡 提示：加密链接可能需要特定的访问环境</small>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <h4>🌐 CORS问题测试场景</h4>
+                    <ul>
+                        <li><strong>跨域检测：</strong>自动识别跨域请求</li>
+                        <li><strong>请求头优化：</strong>测试不同的请求头策略</li>
+                        <li><strong>重试机制：</strong>验证多策略重试功能</li>
+                        <li><strong>错误提示：</strong>友好的错误信息和解决建议</li>
+                    </ul>
+                    <div class="status warning">
+                        <small>⚠️ 某些CDN会主动阻止跨域请求</small>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <h4>📊 大文件测试场景</h4>
+                    <ul>
+                        <li><strong>内存管理：</strong>大量片段时的性能表现</li>
+                        <li><strong>界面优化：</strong>超过500个片段的显示策略</li>
+                        <li><strong>下载稳定性：</strong>长时间下载的稳定性</li>
+                        <li><strong>错误恢复：</strong>网络中断后的恢复能力</li>
+                    </ul>
+                    <div class="status success">
+                        <small>✅ 已优化大数据集处理</small>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <h4>🔴 实时流测试场景</h4>
+                    <ul>
+                        <li><strong>动态更新：</strong>实时流的片段列表更新</li>
+                        <li><strong>时效性：</strong>片段的有效时间窗口</li>
+                        <li><strong>缓冲策略：</strong>实时下载的缓冲机制</li>
+                        <li><strong>错误处理：</strong>片段不可用时的处理</li>
+                    </ul>
+                    <div class="status info">
+                        <small>📺 实时流下载需要特殊处理逻辑</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 功能测试指南 -->
+        <div class="test-section">
+            <h2>🧪 功能测试指南</h2>
+            
+            <div class="step-by-step">
+                <div class="step">
+                    确认脚本已安装并激活，页面右上角应该显示 📺 按钮
+                </div>
+                <div class="step">
+                    点击 📺 按钮打开下载器界面，界面应该是可拖拽的
+                </div>
+                <div class="step">
+                    点击"自动检测M3U8"按钮，测试自动检测功能
+                </div>
+                <div class="step">
+                    手动输入上述测试链接之一，点击"下载TS格式"或"下载MP4格式"
+                </div>
+                <div class="step">
+                    观察下载进度，每个片段应该有颜色状态显示
+                </div>
+            </div>
+        </div>
+
+        <!-- 各项功能测试 -->
+        <div class="test-section">
+            <h2>🎯 详细功能测试</h2>
+            
+            <div class="feature-test">
+                <div class="feature-card">
+                    <h4>基础下载测试</h4>
+                    <ul>
+                        <li>✅ M3U8 解析是否正确</li>
+                        <li>✅ 片段数量统计是否准确</li>
+                        <li>✅ TS 格式下载是否成功</li>
+                        <li>✅ 文件大小是否合理</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <h4>MP4 转换测试</h4>
+                    <ul>
+                        <li>🔄 mux.js 库是否正确加载</li>
+                        <li>🔄 转换过程是否无错误</li>
+                        <li>🔄 输出文件是否可播放</li>
+                        <li>🔄 转换失败时是否降级为TS</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <h4>界面交互测试</h4>
+                    <ul>
+                        <li>🎨 界面是否美观易用</li>
+                        <li>🎨 拖拽功能是否正常</li>
+                        <li>🎨 进度显示是否准确</li>
+                        <li>🎨 错误提示是否友好</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <h4>高级功能测试</h4>
+                    <ul>
+                        <li>⚡ 暂停/恢复功能</li>
+                        <li>⚡ 范围下载功能</li>
+                        <li>⚡ 错误重试机制</li>
+                        <li>⚡ 强制下载部分片段</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <h4>兼容性测试</h4>
+                    <ul>
+                        <li>🌐 Chrome 浏览器</li>
+                        <li>🌐 Firefox 浏览器</li>
+                        <li>🌐 Edge 浏览器</li>
+                        <li>🌐 移动端浏览器</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <h4>AES 解密测试</h4>
+                    <ul>
+                        <li>🔐 检测 #EXT-X-KEY 标签</li>
+                        <li>🔐 获取密钥文件和IV</li>
+                        <li>🔐 初始化AES解密器</li>
+                        <li>🔐 解密每个TS片段</li>
+                        <li>🔐 验证解密后的视频完整性</li>
+                    </ul>
+                    <div class="status success">
+                        <small>✅ 已提供多个AES加密测试链接</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 测试检查清单 -->
+        <div class="test-section">
+            <h2>✅ 完整测试检查清单</h2>
+            
+            <div class="feature-test">
+                <div class="feature-card">
+                    <h4>🔧 环境准备测试</h4>
+                    <ul>
+                        <li>□ Tampermonkey 扩展已安装</li>
+                        <li>□ M3U8下载器脚本已激活</li>
+                        <li>□ 页面右上角显示📺按钮</li>
+                        <li>□ 控制台无JavaScript错误</li>
+                        <li>□ 界面可正常拖拽移动</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <h4>📥 基础下载测试</h4>
+                    <ul>
+                        <li>□ Apple官方链接下载成功</li>
+                        <li>□ 片段数量统计正确</li>
+                        <li>□ 进度条显示准确</li>
+                        <li>□ TS文件可正常播放</li>
+                        <li>□ 文件大小合理</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <h4>🔄 MP4转换测试</h4>
+                    <ul>
+                        <li>□ mux.js库自动加载</li>
+                        <li>□ 转换过程无错误</li>
+                        <li>□ MP4文件可正常播放</li>
+                        <li>□ 转换失败时降级为TS</li>
+                        <li>□ 转换时间合理</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <h4>🔐 AES解密测试</h4>
+                    <ul>
+                        <li>□ 正确检测加密标签</li>
+                        <li>□ 成功获取密钥文件</li>
+                        <li>□ AES解密器初始化</li>
+                        <li>□ 片段解密成功</li>
+                        <li>□ 解密后视频可播放</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <h4>⚡ 高级功能测试</h4>
+                    <ul>
+                        <li>□ 暂停/恢复功能正常</li>
+                        <li>□ 范围下载功能正常</li>
+                        <li>□ 错误片段可单独重试</li>
+                        <li>□ 批量重试功能正常</li>
+                        <li>□ 强制下载部分片段</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <h4>📊 大文件性能测试</h4>
+                    <ul>
+                        <li>□ 500+片段界面优化</li>
+                        <li>□ 内存占用控制合理</li>
+                        <li>□ 长时间下载稳定</li>
+                        <li>□ 网络中断后可恢复</li>
+                        <li>□ 日志系统正常工作</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <h4>🚫 错误处理测试</h4>
+                    <ul>
+                        <li>□ 403错误智能重试</li>
+                        <li>□ CORS错误友好提示</li>
+                        <li>□ 404错误正确处理</li>
+                        <li>□ 网络超时自动重试</li>
+                        <li>□ 日志记录详细错误</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <h4>🔗 连通性测试</h4>
+                    <ul>
+                        <li>□ 链接测试功能正常</li>
+                        <li>□ 多策略请求头测试</li>
+                        <li>□ 网络诊断信息准确</li>
+                        <li>□ 性能统计显示正确</li>
+                        <li>□ CORS代理建议有效</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- 常见问题 -->
+        <div class="test-section">
+            <h2>❓ 测试中可能遇到的问题</h2>
+            
+            <h4>🚫 问题1: HTTP 403 Forbidden错误</h4>
+            <p><strong>现象：</strong>链接测试或下载时出现403错误</p>
+            <p><strong>解决方案：</strong></p>
+            <ul>
+                <li>使用"🔗 测试链接"功能查看详细错误信息</li>
+                <li>查看日志中的多策略重试过程</li>
+                <li>尝试使用CORS代理前缀</li>
+                <li>在视频原网页上运行脚本</li>
+                <li>检查是否有地理位置限制</li>
+            </ul>
+
+            <h4>🔐 问题2: AES解密失败</h4>
+            <p><strong>现象：</strong>下载的视频无法播放或有马赛克</p>
+            <p><strong>解决方案：</strong></p>
+            <ul>
+                <li>检查日志中的密钥获取信息</li>
+                <li>验证IV参数是否正确处理</li>
+                <li>确认密钥文件大小为16/24/32字节</li>
+                <li>尝试不同的AES加密测试链接</li>
+            </ul>
+
+            <h4>📊 问题3: 大文件下载缓慢</h4>
+            <p><strong>现象：</strong>数千个片段下载很慢</p>
+            <p><strong>解决方案：</strong></p>
+            <ul>
+                <li>检查并发下载数量设置</li>
+                <li>观察网络性能统计</li>
+                <li>使用范围下载测试小部分</li>
+                <li>检查内存使用情况</li>
+            </ul>
+
+            <h4>🔄 问题4: MP4转换失败</h4>
+            <p><strong>现象：</strong>选择MP4格式但下载的是TS</p>
+            <p><strong>解决方案：</strong></p>
+            <ul>
+                <li>检查mux.js库是否成功加载</li>
+                <li>查看转换过程的错误日志</li>
+                <li>验证网络连接是否稳定</li>
+                <li>尝试较小的文件进行测试</li>
+            </ul>
+
+            <h4>🌐 问题5: 脚本未运行</h4>
+            <p><strong>现象：</strong>页面上没有📺按钮</p>
+            <p><strong>解决方案：</strong></p>
+            <ul>
+                <li>确认Tampermonkey扩展已启用</li>
+                <li>检查脚本是否已安装并激活</li>
+                <li>查看浏览器控制台错误信息</li>
+                <li>尝试刷新页面或重启浏览器</li>
+            </ul>
+        </div>
+
+        <!-- 快捷键说明 -->
+        <div class="test-section">
+            <h2>⌨️ 快捷键和高级功能</h2>
+            <div class="feature-test">
+                <div class="feature-card">
+                    <h4>⌨️ 键盘快捷键</h4>
+                    <ul style="cursor: default;">
+                        <li style="cursor: default;"><strong>Ctrl + Shift + R</strong> - 重置所有检查项</li>
+                        <li style="cursor: default;"><strong>Ctrl + Shift + T</strong> - 快速基础测试</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <h4>🖱️ 交互功能</h4>
+                    <ul style="cursor: default;">
+                        <li style="cursor: default;"><strong>左键点击检查项</strong> - 标记完成/取消</li>
+                        <li style="cursor: default;"><strong>右键点击功能卡片</strong> - 标记整个分类完成</li>
+                        <li style="cursor: default;"><strong>页面标题</strong> - 实时显示测试进度</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <h4>📊 测试统计</h4>
+                    <ul style="cursor: default;">
+                        <li style="cursor: default;"><strong>20+ 测试链接</strong> - 覆盖各种场景</li>
+                        <li style="cursor: default;"><strong>7 种测试类型</strong> - 全面功能验证</li>
+                        <li style="cursor: default;"><strong>40+ 检查项目</strong> - 详细质量保证</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <h4>🎯 测试覆盖范围</h4>
+                    <ul style="cursor: default;">
+                        <li style="cursor: default;">✅ 基础流下载测试</li>
+                        <li style="cursor: default;">🔐 AES-128加密解密</li>
+                        <li style="cursor: default;">🌐 CORS和403错误处理</li>
+                        <li style="cursor: default;">📺 4K高清和大文件</li>
+                        <li style="cursor: default;">🔴 实时直播流处理</li>
+                        <li style="cursor: default;">⚡ 性能和稳定性测试</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- 测试视频播放器 -->
+        <div class="test-section">
+            <h2>🎥 测试视频播放</h2>
+            <p>下载完成后，可以用此播放器测试视频是否正常：</p>
+            <div class="video-player">
+                <video controls>
+                    <source src="" type="video/mp4">
+                    <source src="" type="video/mp2t">
+                    您的浏览器不支持视频播放
+                </video>
+                <br>
+                <input type="file" accept="video/*" onchange="loadVideoFile(this)" style="margin-top: 10px;">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 复制到剪贴板
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('链接已复制到剪贴板！');
+            }).catch(() => {
+                // 降级方案
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                alert('链接已复制到剪贴板！');
+            });
+        }
+
+        // 打开下载器
+        function openDownloader() {
+            if (window.m3u8Downloader) {
+                const ui = document.getElementById('m3u8-downloader-ui');
+                if (ui) {
+                    ui.classList.add('show');
+                    alert('下载器界面已打开！');
+                } else {
+                    alert('下载器界面未找到，请确认脚本已正确安装。');
+                }
+            } else {
+                alert('M3U8下载器未加载，请确认Tampermonkey脚本已安装并激活。');
+            }
+        }
+
+        // 测试自动检测
+        function autoDetectTest() {
+            if (window.m3u8Downloader) {
+                window.m3u8Downloader.autoDetectM3U8();
+                openDownloader();
+            } else {
+                alert('M3U8下载器未加载，请先安装脚本。');
+            }
+        }
+
+        // 填入测试链接
+        function fillTestLink() {
+            const testLink = 'https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_4x3/bipbop_4x3_variant.m3u8';
+            if (window.m3u8Downloader) {
+                const input = document.getElementById('m3u8-url-input');
+                if (input) {
+                    input.value = testLink;
+                    alert('测试链接已填入下载器！');
+                } else {
+                    copyToClipboard(testLink);
+                    alert('测试链接已复制，请手动粘贴到下载器中。');
+                }
+                openDownloader();
+            } else {
+                copyToClipboard(testLink);
+                alert('M3U8下载器未加载，链接已复制到剪贴板。');
+            }
+        }
+
+        // 快速测试不同类型的M3U8
+        function quickTestM3U8(type) {
+            const testLinks = {
+                'basic': 'https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_4x3/bipbop_4x3_variant.m3u8',
+                'aes': 'https://playertest.longtailvideo.com/adaptive/aes/playlist.m3u8',
+                'cors': 'https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8',
+                '4k': 'https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8',
+                'live': 'https://nasa-i.akamaihd.net/hls/live/253565/NASA-NTV1-Public/master.m3u8'
+            };
+            
+            const link = testLinks[type];
+            if (link) {
+                if (window.m3u8Downloader) {
+                    const input = document.getElementById('m3u8-url-input');
+                    if (input) {
+                        input.value = link;
+                        alert(`${type.toUpperCase()}测试链接已填入！`);
+                        openDownloader();
+                    } else {
+                        copyToClipboard(link);
+                        alert(`${type.toUpperCase()}测试链接已复制！`);
+                    }
+                } else {
+                    copyToClipboard(link);
+                    alert(`${type.toUpperCase()}测试链接已复制到剪贴板！`);
+                }
+            }
+        }
+
+        // 批量测试连通性
+        function testAllConnections() {
+            if (!window.m3u8Downloader) {
+                alert('M3U8下载器未加载，请先安装脚本。');
+                return;
+            }
+
+            const testLinks = [
+                'https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_4x3/bipbop_4x3_variant.m3u8',
+                'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
+                'https://playertest.longtailvideo.com/adaptive/aes/playlist.m3u8'
+            ];
+
+            alert('开始批量测试链接连通性...');
+            openDownloader();
+
+            let currentIndex = 0;
+            function testNext() {
+                if (currentIndex < testLinks.length) {
+                    const input = document.getElementById('m3u8-url-input');
+                    if (input) {
+                        input.value = testLinks[currentIndex];
+                        window.m3u8Downloader.testConnection();
+                        currentIndex++;
+                        setTimeout(testNext, 3000); // 3秒后测试下一个
+                    }
+                }
+            }
+            testNext();
+        }
+
+        // 加载本地视频文件
+        // 测试拖拽调整功能
+        function testResizeFeature() {
+            if (!window.m3u8Downloader) {
+                alert('M3U8下载器未加载，请先安装脚本。');
+                return;
+            }
+
+            // 打开下载器
+            openDownloader();
+            
+            setTimeout(() => {
+                if (window.m3u8Downloader.testResizeFunction) {
+                    window.m3u8Downloader.testResizeFunction();
+                    showTestTip('拖拽功能测试完成，请查看右侧边缘的拖拽手柄', 'info');
+                } else {
+                    showTestTip('拖拽功能测试方法未找到', 'error');
+                }
+            }, 500);
+        }
+
+        // 测试Apple M3U8下载
+        function testAppleM3U8() {
+            if (!window.m3u8Downloader) {
+                alert('M3U8下载器未加载，请先安装脚本。');
+                return;
+            }
+
+            // 打开下载器
+            openDownloader();
+            showTestTip('正在测试Apple M3U8多码率下载...', 'info');
+            
+            setTimeout(() => {
+                if (window.m3u8Downloader.testAppleM3U8) {
+                    window.m3u8Downloader.testAppleM3U8();
+                } else {
+                    // 手动测试
+                    const appleUrl = 'https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_4x3/bipbop_4x3_variant.m3u8';
+                    const urlInput = document.getElementById('m3u8-url-input');
+                    if (urlInput) {
+                        urlInput.value = appleUrl;
+                        showTestTip('Apple M3U8链接已填入，点击"测试链接"验证可访问性', 'success');
+                    }
+                }
+            }, 500);
+        }
+
+        function loadVideoFile(input) {
+            const file = input.files[0];
+            if (file) {
+                const video = document.querySelector('video');
+                const url = URL.createObjectURL(file);
+                video.src = url;
+                video.load();
+            }
+        }
+
+        // 交互式检查清单功能
+        function initCheckList() {
+            const checklistItems = document.querySelectorAll('.feature-card li');
+            checklistItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    this.classList.toggle('checked');
+                    updateProgress();
+                });
+            });
+        }
+
+        // 更新测试进度
+        function updateProgress() {
+            const total = document.querySelectorAll('.feature-card li').length;
+            const checked = document.querySelectorAll('.feature-card li.checked').length;
+            const progress = Math.round((checked / total) * 100);
+            
+            // 更新页面标题
+            if (checked > 0) {
+                document.title = `M3U8测试页面 - 进度: ${progress}% (${checked}/${total})`;
+            } else {
+                document.title = 'M3U8下载器测试页面';
+            }
+        }
+
+        // 一键标记某个分类为完成
+        function markCategoryComplete(categoryElement) {
+            const items = categoryElement.querySelectorAll('li:not(.checked)');
+            items.forEach(item => {
+                item.classList.add('checked');
+                // 添加动画效果
+                item.style.animation = 'fadeIn 0.3s ease';
+            });
+            updateProgress();
+        }
+
+        // 重置所有检查项
+        function resetAllChecks() {
+            const items = document.querySelectorAll('.feature-card li.checked');
+            items.forEach(item => {
+                item.classList.remove('checked');
+            });
+            updateProgress();
+        }
+
+        // 显示测试提示
+        function showTestTip(message, type = 'info') {
+            const tip = document.createElement('div');
+            tip.className = `status ${type}`;
+            tip.innerHTML = message;
+            tip.style.position = 'fixed';
+            tip.style.top = '10px';
+            tip.style.left = '50%';
+            tip.style.transform = 'translateX(-50%)';
+            tip.style.zIndex = '9999999';
+            tip.style.minWidth = '300px';
+            tip.style.textAlign = 'center';
+            
+            document.body.appendChild(tip);
+            
+            setTimeout(() => {
+                tip.style.opacity = '0';
+                setTimeout(() => {
+                    if (tip.parentNode) {
+                        tip.parentNode.removeChild(tip);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // 页面加载完成后初始化
+        window.addEventListener('load', function() {
+            // 初始化检查清单功能
+            setTimeout(() => {
+                initCheckList();
+            }, 100);
+
+            // 检查脚本状态
+            setTimeout(function() {
+                const status = document.createElement('div');
+                status.className = 'status';
+                
+                if (window.m3u8Downloader) {
+                    status.className += ' success';
+                    status.innerHTML = '<strong>✅ 脚本运行正常！</strong> 可以开始测试各项功能。点击检查清单中的项目来标记完成状态。';
+                    showTestTip('🎉 M3U8下载器脚本已就绪！可以开始全面测试。', 'success');
+                } else {
+                    status.className += ' warning';
+                    status.innerHTML = '<strong>⚠️ 脚本未检测到</strong> 请确认Tampermonkey脚本已安装并刷新页面。';
+                    showTestTip('⚠️ 请先安装并启用Tampermonkey脚本', 'warning');
+                }
+                
+                document.querySelector('.container').insertBefore(status, document.querySelector('.summary-stats').nextSibling);
+            }, 2000);
+
+            // 添加键盘快捷键
+            document.addEventListener('keydown', function(e) {
+                // Ctrl+Shift+R: 重置所有检查项
+                if (e.ctrlKey && e.shiftKey && e.key === 'R') {
+                    e.preventDefault();
+                    resetAllChecks();
+                    showTestTip('🔄 所有检查项已重置', 'info');
+                }
+                
+                // Ctrl+Shift+T: 快速测试基础功能
+                if (e.ctrlKey && e.shiftKey && e.key === 'T') {
+                    e.preventDefault();
+                    quickTestM3U8('basic');
+                }
+            });
+        });
+
+        // 添加右键菜单功能
+        document.addEventListener('DOMContentLoaded', function() {
+            // 为每个功能卡片添加右键菜单
+            const featureCards = document.querySelectorAll('.feature-card');
+            featureCards.forEach(card => {
+                card.addEventListener('contextmenu', function(e) {
+                    e.preventDefault();
+                    if (confirm('是否标记此分类的所有项目为完成？')) {
+                        markCategoryComplete(card);
+                        showTestTip(`✅ 已完成「${card.querySelector('h4').textContent}」分类`, 'success');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
